@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNAMA Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1d4ed8;
+            --secondary: #7c3aed;
+            --bg-body: #0b1120;
+            --nav-bg: #ffffff;
+            --text-inactive: #64748b;
+            --accent-siakad: #1d4ed8;
+            --accent-elearning: #7c3aed;
+            --transition: all 0.55s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header {
+            width: 100%;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgb(255, 102, 128);
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            flex-shrink: 0;
+        }
+
+        .logo-badge {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #fff;
+            letter-spacing: -0.5px;
+            flex-shrink: 0;
+        }
+
+        .header-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #e2e8f0;
+            letter-spacing: -0.3px;
+        }
+
+        .header-subtitle {
+            font-size: 11px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .page-indicator {
+            margin-left: auto;
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .indicator-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 1.5px solid #334155;
+            transition: all 0.3s ease;
+        }
+
+        .indicator-dot.active-siakad { background: var(--accent-siakad); border-color: var(--accent-siakad); box-shadow: 0 0 8px rgba(29,78,216,0.6); }
+        .indicator-dot.active-elearning { background: var(--accent-elearning); border-color: var(--accent-elearning); box-shadow: 0 0 8px rgba(124,58,237,0.6); }
+
+        /* ── Tab Label ── */
+        .active-label {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            color: #fff;
+            transition: all 0.3s ease;
+            background: var(--accent-siakad);
+        }
+
+        /* ── iFrame Views ── */
+        .views {
+            flex: 1;
+            width: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .view {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+        }
+
+        .view.active { display: flex; }
+
+        .iframe-wrapper {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .iframe-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+            background: #fff;
+        }
+
+        /* Slide animation */
+        .view {
+            opacity: 0;
+            transform: translateX(30px);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+        .view.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* ── Banner inside view ── */
+        .view-banner {
+            padding: 8px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .view-banner svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+        .view-siakad .view-banner { background: rgba(29,78,216,0.12); color: #93c5fd; border-bottom: 1px solid rgba(29,78,216,0.2); }
+        .view-elearning .view-banner { background: rgba(124,58,237,0.12); color: #c4b5fd; border-bottom: 1px solid rgba(124,58,237,0.2); }
+
+        .url-text {
+            color: #475569;
+            font-weight: 400;
+            font-size: 10px;
+            margin-left: 4px;
+        }
+
+        /* ── Bottom Navbar ── */
+        .nav-container {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 360px;
+            z-index: 200;
+        }
+
+        .nav-body {
+            position: relative;
+            background: var(--nav-bg);
+            height: 68px;
+            border-radius: 34px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 18px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
+            filter: url('#gooey');
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .nav-item {
+            position: relative;
+            z-index: 10;
+            width: 52px;
+            height: 52px;
+            border: none;
+            background: none;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            transition: var(--transition);
+        }
+
+        .nav-item .nav-label {
+            font-size: 8px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--text-inactive);
+            transition: var(--transition);
+            line-height: 1;
+        }
+
+        /* inactive icon color */
+        .nav-item svg path { fill: var(--text-inactive); transition: fill 0.3s; }
+
+        /* active state */
+        .nav-item.active svg { transform: translateY(-18px) scale(1.15); }
+        .nav-item.active .nav-label { opacity: 0; transform: translateY(4px); }
+
+        /* color override per tab */
+        .nav-item.active.tab-siakad svg path { fill: var(--accent-siakad); }
+        .nav-item.active.tab-elearning svg path { fill: var(--accent-elearning); }
+
+        /* ── Liquid Pill ── */
+        .active-pill {
+            position: absolute;
+            top: -14px;
+            left: 0;
+            width: 58px;
+            height: 58px;
+            background: var(--nav-bg);
+            border-radius: 50%;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            transition: var(--transition);
+            z-index: 5;
+        }
+
+        /* ── Gooey SVG ── */
+        .gooey-svg { visibility: hidden; position: absolute; }
+    </style>
+</head>
+<body>
+
+<svg class="gooey-svg" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <filter id="gooey">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" result="goo" />
+            <feBlend in="SourceGraphic" in2="goo" />
+        </filter>
+    </defs>
+</svg>
+
+<!-- Header -->
+<div class="header">
+    <div class="logo-badge"><img src="https://siakad.unama.ac.id/storage/foto-dosen/fl9WDJVXrbi1j8fKrJXSHTYv4c35jr3PS5f46UlE.png" width="100%"></div>
+    <div>
+        <div class="header-title">UNAMA</div>
+        <div class="header-subtitle">Universitas Dinamika Bangsa</div>
+    </div>
+    <div class="page-indicator">
+        <span class="active-label" id="activeLabel">SIAKAD</span>
+        <div class="indicator-dot active-siakad" id="dot-siakad"></div>
+        <div class="indicator-dot" id="dot-elearning"></div>
+    </div>
+</div>
+
+<!-- Views -->
+<div class="views">
+
+    <!-- SIAKAD View -->
+    <div class="view view-siakad active" id="view-siakad">
+        <div class="view-banner">
+            <svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z" fill="currentColor"/></svg>
+            SIAKAD
+            <span class="url-text">siakad.unama.ac.id</span>
+        </div>
+        <div class="iframe-wrapper">
+            <iframe src="https://siakad.unama.ac.id/mahasiswa/beranda" 
+                    title="SIAKAD UNAMA"
+                    sandbox="allow-same-origin allow-scripts allow-forms allow-popups">
+            </iframe>
+        </div>
+    </div>
+
+    <!-- E-Learning View -->
+    <div class="view view-elearning" id="view-elearning">
+        <div class="view-banner">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM9 8h2v8H9zm4 0h2v8h-2z" fill="currentColor"/></svg>
+            Transkrip
+            <span class="url-text">transkrip</span>
+        </div>
+        <div class="iframe-wrapper">
+            <iframe src="https://siakad.unama.ac.id/mahasiswa/transkrip"
+                    title="transkrip"
+                    sandbox="allow-same-origin allow-scripts allow-forms allow-popups">
+            </iframe>
+        </div>
+    </div>
+
+</div>
+
+<!-- Bottom Navbar -->
+<div class="nav-container">
+    <div class="nav-body">
+        <div id="pill" class="active-pill"></div>
+
+        <!-- SIAKAD -->
+        <button class="nav-item tab-siakad active" onclick="switchTab('siakad', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
+            </svg>
+            <span class="nav-label">SIAKAD</span>
+        </button>
+
+        <!-- E-Learning -->
+        <button class="nav-item tab-elearning" onclick="switchTab('elearning', this)">
+            <svg viewBox="0 0 24 24">
+                <path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM9 8h2v8H9zm4 0h2v8h-2z"/>
+            </svg>
+            <span class="nav-label">transkrip</span>
+        </button>
+
+    </div>
+</div>
+
+<script>
+    const pill = document.getElementById('pill');
+    const items = document.querySelectorAll('.nav-item');
+
+    const tabConfig = {
+        siakad:    { label: 'SIAKAD',     bg: '#1d4ed8', dotSiakad: 'active-siakad', dotElearning: '' },
+        elearning: { label: 'E-Learning', bg: '#7c3aed', dotSiakad: '',              dotElearning: 'active-elearning' },
+    };
+
+    function movePill(el) {
+        const position = el.offsetLeft + (el.offsetWidth / 2) - 29;
+        pill.style.transform = `translateX(${position}px)`;
+    }
+
+    function switchTab(tab, el) {
+        // nav items
+        items.forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        movePill(el);
+
+        // views
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById('view-' + tab).classList.add('active');
+
+        // header
+        const cfg = tabConfig[tab];
+        const lbl = document.getElementById('activeLabel');
+        lbl.textContent = cfg.label;
+        lbl.style.background = cfg.bg;
+
+        document.getElementById('dot-siakad').className = 'indicator-dot ' + cfg.dotSiakad;
+        document.getElementById('dot-elearning').className = 'indicator-dot ' + cfg.dotElearning;
+    }
+
+    window.onload = () => {
+        const active = document.querySelector('.nav-item.active');
+        movePill(active);
+    };
+</script>
+</body>
+</html>
